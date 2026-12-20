@@ -109,6 +109,9 @@ export function loadScore(): Score {
   return t;
 }
 
+/** Has a mind's-eye answer counted yet (right or wrong: one that leaves a score at 0 counts too)? */
+export const anyScore = (): boolean => readJson<unknown>(SCORE_KEY, null, isRecord) !== null;
+
 /** A first answer at a level: one up if right, one down if not (never below 0). */
 function nextScore(level: Level, right: boolean): Change {
   const all = loadScore();

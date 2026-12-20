@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type Ref } from "react";
 import { chapterById, CHAPTERS, type Chapter } from "../game/puzzles";
 import { FeelWord } from "./FeelWord";
-import { loadScore } from "../game/scoring";
+import { anyScore, loadScore } from "../game/scoring";
 import { LEVELS } from "../game/generate/write";
 import { chapterText, t } from "../i18n";
 import { LevelButtons } from "./Practice";
@@ -15,6 +15,7 @@ const R = 22;
 export function Home({ at }: { at?: Chapter }) {
   const [selected, setSelected] = useState<Chapter>(at ?? CHAPTERS[0]);
   const panel = useRef<HTMLElement>(null);
+  const scored = useMemo(() => anyScore(), []);
 
   const select = (c: Chapter) => {
     setSelected(c);
@@ -33,7 +34,8 @@ export function Home({ at }: { at?: Chapter }) {
         <p>{t().heroText}</p>
       </section>
 
-      <Scores />
+      {/* Only once there's a score: before any answer, three 0s mean nothing (the panel's buttons show theirs). */}
+      {scored && <Scores />}
 
       {/* Coming back from a chapter, the page opens here (routes.ts). */}
       <div className="path-layout" id="path">

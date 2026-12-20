@@ -1437,8 +1437,10 @@ div.predict-choice {
   .path-layout {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* The chosen chapter first, its lesson in reach without scrolling past the whole path (tapping a chapter below brings it into view). */
   .path-panel {
     position: static;
+    order: -1;
   }
 }
 
