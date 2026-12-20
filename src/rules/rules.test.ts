@@ -710,6 +710,8 @@ describe("tapping the +, − or · between two pieces", () => {
   it("works a number times a fraction out as one fraction", () => {
     expect(tap("6·(1/12)", "1/12")).toBe("6/12");
     expect(tap("(2/3)·(9/4)", "9/4")).toBe("18/12");
+    // …in an inequality too, which stays one.
+    expect(tap("2 > (x/5)·(3/5)", "3/5")).toBe("2 > (x*3)/25");
   });
 });
 

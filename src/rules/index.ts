@@ -235,7 +235,8 @@ function workedOut(state: MathState, ...ids: string[]): MathState {
   if (top === null && bottom === null) return state;
   const loc = locate(state, frac.id)!;
   const next = { ...frac, num: top === null ? frac.num : num(top, frac.num.id), den: bottom === null ? frac.den : num(bottom, frac.den.id) };
-  return replaceIn(state, loc, next);
+  // Only the sides change: an inequality stays one (2 > (x/5)·(x/5) tapped gave 2 = x²/25).
+  return { ...state, sides: replaceIn(state, loc, next).sides };
 }
 
 /** How a candidate's move feels to drag (see Feel). */
