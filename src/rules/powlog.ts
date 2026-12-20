@@ -1,5 +1,5 @@
 import type { Expr, Log, MathState, Pow } from "../expr/types";
-import { cloneFresh, frac, log, neg, negate, num, pow, prod, relOf, sum, withFlippedRel } from "../expr/build";
+import { cloneFresh, flipRel, frac, log, neg, negate, num, pow, prod, relOf, sum, withFlippedRel } from "../expr/build";
 import { key, rootOrder } from "../expr/key";
 import { evaluate, isConstant } from "../expr/eval";
 import { dragCtx, isEquation, mergeInto, partner, replaceIn, setSides, without, type Candidate, type DragCtx, type Rule } from "./types";
@@ -620,6 +620,10 @@ export const rootAcross: Rule = {
       const what = sides[other];
       const may = n % 2 === 0 && canBeNegative(what, assumeOf(state));
       if (may && (isConstant(what) || (state.join === "or" && rowCount(state) > 1))) return [];
+      // The root on the bigger side of an inequality (√y ≥ w) holds wherever w is negative, which squaring
+      // would drop (√y ≥ 4/x is true for every negative x; y ≥ (4/x)² where 4/x ≥ 0 says none is): not then.
+      const rel = isLeft(c.loc.side) ? relOf(state) : flipRel(relOf(state));
+      if (may && (rel === ">" || rel === "≥")) return [];
       // The carried √ itself turns into the ² (same identity).
       sides[c.loc.side] = P.base;
       sides[other] = pow(what, num(n, c.node.id));

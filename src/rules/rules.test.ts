@@ -231,6 +231,7 @@ describe("rules do what they say", () => {
     ["x^(1/2) = y", "root-across", "1/2", ["x = y^2 where y ≥ 0"]], // y might be negative: squaring says it isn't
     ["√(x + 7) = x + 1", "root-across", "1/2", ["x + 7 = (x + 1)^2 where x ≥ -1"]], // as a teacher writes it beside the squared equation
     ["x = 9^(1/2) or x = -9^(1/2)", "root-across", "1/2", []], // x ≥ 0 would be the whole board's: it would cross out x = −3
+    ["√y ≥ 4/x", "root-across", "1/2", []], // true for every negative x, which y ≥ (4/x)² where 4/x ≥ 0 would drop (squaring an inequality: below)
     ["-x = 0", "move-sign", "sign:-x", ["x = 0"]], // the − is absorbed by the 0 (QA #5)
     ["ln(√x) (letters > 0)", "log-of-power", "1/2", ["(1/2)*ln(x)"]],
     ["ln(x^2) = 4", "log-of-power", "2", []], // would lose x = −e²
@@ -649,6 +650,9 @@ describe("inequalities", () => {
     ["-x ≤ -6", "sign:-x", "x ≥ 6"],
     ["-x > 0", "sign:-x", "x < 0"],
     ["4 ≥ -x", "sign:-x", "-4 ≤ x"],
+    // Squaring away a root: on the smaller side as an equation does; on the bigger, only above what can't be negative.
+    ["4/x ≥ y^(1/2)", "1/2", "(4/x)^2 ≥ y where 4/x ≥ 0"],
+    ["y^(1/2) > 3", "1/2", "y > 3^2"],
     // An equation stays an equation.
     ["-x = 4", "sign:-x", "x = -4"],
   ])("%s: carrying %s across gives %s", (src, what, expected) => {
