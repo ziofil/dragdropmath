@@ -18,8 +18,8 @@ Open an issue with what you did, what you expected and what happened. For a drag
 4. Check it:
    ```sh
    npm run typecheck
-   npm run test:quick # about 20 s, while you work
-   npm test           # the full suite (a few minutes): every exercise must still be solvable
+   npm run test:quick # under a minute, while you work
+   npm test           # the full suite (a minute or two): every exercise must still be solvable
    ```
    A new move gets an example in `src/rules/rules.test.ts`; a fixed bug gets a test that would have caught it.
 5. Open a pull request against `main`. Say what it changes and why, and add a screenshot or a short screen recording for anything you can see. CI runs the typecheck, the build and the full test suite on it.

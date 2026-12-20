@@ -28,3 +28,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+        env:
+          FUZZ: 5 # random states, five times as many as a local run (src/rules/testing/fuzz.ts)
