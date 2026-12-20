@@ -1,6 +1,7 @@
 import type { Expr, MathState } from "../expr/types";
 import { cloneFresh, frac, isNum, neg, prod, relOf, sum, withFlippedRel } from "../expr/build";
 import { evaluate, isConstant } from "../expr/eval";
+import { allNodes } from "../expr/tree";
 import { adopt, dragCtx, isEquation, partner, setSides, without, type Candidate, type DragCtx, type Rule } from "./types";
 import { signOwner } from "./handles";
 import { fromTerms, rebuildTerm, roleOf, termsOf, viewTerm, type Role } from "./view";
@@ -126,7 +127,10 @@ function moveFactorRule(id: "move-factor" | "move-letter-factor", allowed: (e: E
       const r = onSide(state, dragged);
       if (!r || r.part !== "top-factor" || r.terms.length !== 1 || !allowed(r.node, state)) return [];
       const t = r.term;
-      const remaining = rebuildTerm(t, t.top.filter((f) => f.id !== r.node.id), t.bottom);
+      // A whole top that is a product among other factors (the 2·2 of 5·(2·2)/y) is listed
+      // factor by factor in the term's top: all of them go (else it stayed, and divided the other side too).
+      const gone = new Set(allNodes(r.node).map((n) => n.id));
+      const remaining = rebuildTerm(t, t.top.filter((f) => !gone.has(f.id)), t.bottom);
       const other = state.sides[r.other];
       const divided = other.kind === "frac" ? frac(other.num, prod([other.den, r.node]), other.id) : frac(other, r.node);
       return [{ rule: id, state: turnedBy(state, r.node, withSides(state, r.side, remaining, divided)) } satisfies Candidate];

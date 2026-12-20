@@ -69,6 +69,7 @@ describe("rules do what they say", () => {
     ["x/3 = y/2 + 1", "move-denominator", "2", ["(x/3)*2 = y + 1*2"]],
     ["x/(2·3) = 4", "move-denominator", "3", ["x/2 = 4*3"]], // one factor of a bottom
     ["2x/3 = 4", "move-factor", "2", ["x/3 = 4/2"]], // a factor on top of a side's fraction
+    ["5((2·2)/y) = 7", "move-factor", "2*2", ["5/y = 7/(2*2)"]], // a whole top among other factors leaves it (it stayed, and divided the other side too)
     ["2x + 1 = 7", "move-factor", "2", []], // not on a side of several terms: a press there picks up 2x
     ["-x = 6", "move-sign", "sign:-x", ["x = -6"]], // carry just the −…
     ["-x = 6", "move-sign", "-x", []], // …not the whole −x
