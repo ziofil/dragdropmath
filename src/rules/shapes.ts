@@ -5,6 +5,7 @@ import type { Expr, Frac } from "../expr/types";
 import { num, pow, prod } from "../expr/build";
 import { nodeAt, parentLoc, type Loc } from "../expr/tree";
 import { key, rootIndex } from "../expr/key";
+import { evaluate, isConstant } from "../expr/eval";
 import { without, type DragCtx } from "./types";
 import { canBeNegative, type Assume } from "./signs";
 import type { MathState } from "../expr/types";
@@ -30,11 +31,16 @@ export function asPower(e: Expr): { base: Expr; exp: Expr } {
 
 /**
  * `f` raised to `e`; a factor that is already a power multiplies exponents
- * ((x²)³ → x^(2·3)), keeping its identity. `radical` keeps root notation.
+ * ((x²)³ → x^(2·3)), keeping its identity. `radical` keeps root notation, and
+ * `id` is the new power's (when there is one). Under a fractional power, only
+ * over what's never negative, as power-of-power: √(x²) is |x|, not x, so
+ * √(6x²) splits into √6·√(x²).
  */
-export function raise(f: Expr, e: Expr, radical = false): Expr {
-  if (f.kind === "pow") return pow(f.base, prod([f.exp, e]), f.id);
-  return radical ? ({ ...pow(f, e), radical: true } as Expr) : pow(f, e);
+export function raise(f: Expr, e: Expr, a: Assume, radical = false, id?: string): Expr {
+  const whole = isConstant(e) && Number.isInteger(evaluate(e, {}));
+  if (f.kind === "pow" && (whole || !canBeNegative(f.base, a))) return pow(f.base, prod([f.exp, e]), f.id);
+  const p = pow(f, e, id);
+  return radical ? ({ ...p, radical: true } as Expr) : p;
 }
 
 /**

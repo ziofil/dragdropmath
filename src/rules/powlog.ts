@@ -677,7 +677,7 @@ export const pullOutOfPower: Rule = {
     if (!whole(P.exp) && !splitsOver(c.parent.kind === "frac" ? [c.parent.num, c.parent.den] : c.parent.factors, assumeOf(state))) return [];
     const copy = { ...cloneFresh(P.exp), from: P.exp.id };
     // A factor that is already a power multiplies exponents: (x²y)³ → x^(2·3)·y³.
-    const raise = (f: Expr, e: Expr) => raiseTo(f, e, P.radical);
+    const raise = (f: Expr, e: Expr) => raiseTo(f, e, assumeOf(state), P.radical);
     if (c.parent.kind === "frac") {
       // (x/y)² → x²/y²: pulling the top (or bottom) out splits the power over the fraction.
       const F = c.parent;
@@ -687,7 +687,7 @@ export const pullOutOfPower: Rule = {
     const mine = raise(c.node, copy);
     const restFactors = without(c.parent.factors, c.index);
     const restBase = restFactors.length === 1 ? restFactors[0] : prod(restFactors, c.parent.id);
-    const rest = restBase.kind === "pow" ? raise(restBase, P.exp) : ({ ...P, base: restBase } as Expr);
+    const rest = restBase.kind === "pow" ? raiseTo(restBase, P.exp, assumeOf(state), P.radical, P.id) : ({ ...P, base: restBase } as Expr);
     const split = prod(c.index === 0 ? [mine, rest] : [rest, mine]);
     return [{ rule: "pull-out-of-power", state: replaceIn(state, up!.parentLoc!, split) }];
   },
@@ -712,8 +712,9 @@ export const powerOfProduct: Rule = {
     if (!whole(n) && !splitsOver(B.kind === "prod" ? B.factors : B.kind === "frac" ? [B.num, B.den] : [B], assumeOf(state))) return [];
     // A factor that is already a power multiplies exponents: (x²y)³ → x^(2·3)·y³.
     let spread: Expr;
-    if (B.kind === "prod") spread = prod(B.factors.map((f) => raiseTo(f, n)), B.id);
-    else if (B.kind === "frac") spread = frac(raiseTo(B.num, n), raiseTo(B.den, n), B.id);
+    const a = assumeOf(state);
+    if (B.kind === "prod") spread = prod(B.factors.map((f) => raiseTo(f, n, a)), B.id);
+    else if (B.kind === "frac") spread = frac(raiseTo(B.num, n, a), raiseTo(B.den, n, a), B.id);
     else return [];
     return [{ rule: "power-of-product", state: replaceIn(state, c.parentLoc!, spread), targetId: B.id }];
   },

@@ -135,6 +135,9 @@ describe("rules do what they say", () => {
     ["√(x·y)", "pull-out-of-power", "x", []], // x and y could both be negative
     ["√(4x)", "pull-out-of-power", "4", ["√(4)*√(x)"]], // a positive number out: under the √, x can't be negative
     ["√(4(3 - x))", "pull-out-of-power", "4", ["√(4)*√(3 - x)"]],
+    ["√(6x^2)", "pull-out-of-power", "6", ["√(6)*√(x^2)"]], // √(x²) is |x|, not x: it stays a root…
+    ["(6x^2)^(1/2)", "power-of-product", "1/2", ["6^(1/2)*(x^2)^(1/2)"]],
+    ["√(6x^2) (letters > 0)", "pull-out-of-power", "6", ["√(6)*x^(2*(1/2))"]], // …unless x is positive
     // The same rule for a log as for a root: where ln(2x) is defined, x > 0.
     ["ln(2x)", "log-of-product", "2", ["ln(2) + ln(x)"]],
     ["ln(x·y)", "log-of-product", "x", []], // x and y could both be negative
