@@ -1,0 +1,10 @@
+# Cloudflare reads this file at deploy time (it isn't served). Its default is to make browsers
+# check every file again on each visit; the built files below don't need that.
+
+# Built scripts and styles: a hash in the name, so a new build makes new names.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts keep their names, and change rarely.
+/fonts/*
+  Cache-Control: public, max-age=2592000
