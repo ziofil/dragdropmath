@@ -105,7 +105,8 @@ export function ExerciseRoute({ mode, chapterId, level, seed }: { mode: Mode; ch
   useEffect(() => {
     if (req && d) void madeFor({ ...req, seed: onwardSeed });
   }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ex = useMemo(() => (chapter && req && d ? exerciseOf(mode, chapter, req.level, seed, d, onwardSeed) : null), [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  const strings = t();
+  const ex = useMemo(() => (chapter && req && d ? exerciseOf(mode, chapter, req.level, seed, d, onwardSeed) : null), [d, strings]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!valid || d === null) return <NotFound />;
   if (!ex)
     return (

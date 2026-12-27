@@ -73,7 +73,15 @@ export function workerClient<Req, Ans>(make: () => Worker, here: (req: Req) => A
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         waiting.delete(id);
+        worker?.terminate();
+        worker = undefined;
         resolve(null);
+        // Any other calls queued behind the stuck one get re-sent on a fresh worker.
+        if (waiting.size > 0) {
+          const rest = [...waiting.entries()];
+          waiting.clear();
+          for (const [, w] of rest) void ask(w.req).then(w.done);
+        }
       }, timeout);
       waiting.set(id, {
         req,

@@ -63,7 +63,8 @@ function exerciseOfSet(set: ExerciseSet, code: string, n: number): Exercise | nu
 
 export function SetRoute({ code, n }: { code: string; n?: number }) {
   const set = useSet(code);
-  const exercise = useMemo(() => (typeof set === "object" && n !== undefined ? exerciseOfSet(set, code, n) : null), [set, code, n]);
+  const strings = t();
+  const exercise = useMemo(() => (typeof set === "object" && n !== undefined ? exerciseOfSet(set, code, n) : null), [set, code, n, strings]);
   if (set === "loading") return <main className="page" />;
   if (set === "broken" || (n !== undefined && !exercise)) return <NotFound />;
   if (exercise) return <PuzzleView key={exercise.puzzle.id} exercise={exercise} />;

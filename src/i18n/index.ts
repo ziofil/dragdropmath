@@ -47,8 +47,8 @@ export const LANGS = [
 export type Lang = (typeof LANGS)[number]["code"];
 export const isLang = (s: unknown): s is Lang => LANGS.some((l) => l.code === s);
 
-/** Only English on the site, and no language picker, until the design is settled. */
-export const ENGLISH_ONLY = true;
+/** All 10 languages are live; set true only if temporarily restricting to English. */
+export const ENGLISH_ONLY = false;
 
 /** Each translation's strings, fetched when first wanted. */
 export const TRANSLATIONS: Record<Exclude<Lang, "en">, () => Promise<Translation>> = {

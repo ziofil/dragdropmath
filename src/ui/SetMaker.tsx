@@ -24,9 +24,13 @@ function useSolvable(set: ExerciseSet | null): (number | null | "checking")[] {
     setFound(set.exercises.map(() => "checking"));
     const solve = workerClient(() => new Worker(new URL("../game/solveWorker.ts", import.meta.url), { type: "module" }), solveMoves, 20_000);
     let live = true;
-    set.exercises.forEach((ex, id) =>
-      solve({ start: ex.start, goal: ex.goal, rules: movesOf(set, ex), positive: positiveOf(set, ex) }).then((moves) => live && setFound((f) => f.map((v, i) => (i === id ? moves : v)))),
-    );
+    (async () => {
+      for (let id = 0; id < set.exercises.length && live; id++) {
+        const ex = set.exercises[id];
+        const moves = await solve({ start: ex.start, goal: ex.goal, rules: movesOf(set, ex), positive: positiveOf(set, ex) });
+        if (live) setFound((f) => f.map((v, i) => (i === id ? moves : v)));
+      }
+    })();
     return () => {
       live = false;
       solve.stop();
