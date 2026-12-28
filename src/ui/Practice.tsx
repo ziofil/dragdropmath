@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { chapterById, rulesOf, type Chapter } from "../game/puzzles";
-import { freshSeed, LEVELS, type Level } from "../game/generate/practice";
+import { createDeck, LEVELS, type Level } from "../game/generate/practice";
 import { makeExercise, type Made, type MakeRequest } from "../game/exerciseWorker";
 import { workerClient } from "../util/worker";
 import { loadScore } from "../game/scoring";
@@ -20,8 +20,11 @@ import { NotFound } from "./NotFound";
 import { href, type Mode } from "./routes";
 import { chapterText, t } from "../i18n";
 
-/** A new exercise: a fresh seed each time the link is drawn. */
-export const exerciseHref = (mode: Mode, chapter: Chapter, level: Level) => href({ page: "exercise", mode, chapter: chapter.id, level, seed: freshSeed() });
+/** Anti-repeat deck for this session: cycles through a level's shapes before repeating. */
+const deck = createDeck();
+
+/** A new exercise: a fresh seed from the deck each time the link is drawn. */
+export const exerciseHref = (mode: Mode, chapter: Chapter, level: Level) => href({ page: "exercise", mode, chapter: chapter.id, level, seed: deck.next(mode, chapter.id, level) });
 
 /** A mode's name on screen. */
 export const modeName = (mode: Mode) => (mode === "predict" ? t().predict : t().practice);
@@ -91,8 +94,8 @@ export function ExerciseRoute({ mode, chapterId, level, seed }: { mode: Mode; ch
   const key = req ? keyOf(req) : "";
   // Made off the page's thread (already made, if it was the "another one" of the last).
   const [d, setD] = useState<Made | undefined>(() => (req ? made.get(key) : null));
-  // Once per exercise: its links to another one (new seeds) mustn't change while it's open.
-  const [onwardSeed] = useState(freshSeed);
+  // Once per exercise: record this shape in the deck and pick the next seed avoiding repeats.
+  const [onwardSeed] = useState(() => (req ? deck.next(mode, req.chapter, req.level, seed) : 0));
   useEffect(() => {
     if (!req || d !== undefined) return;
     let live = true;

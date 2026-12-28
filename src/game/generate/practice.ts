@@ -40,15 +40,80 @@ export const practiceExercise = (chapterId: string, level: Level, seed: number):
 /** The mind's eye's exercise at a seed is practice's at another: one solved in practice would be a free point there. */
 export const predictSeed = (seed: number) => (seed ^ 0x5bd1e995) >>> 0;
 
+/** The shapes ordered by weighted rendezvous from `seed` (each shape's draw is its own). */
+function drawnShapes(shapes: readonly Shape[], seed: number): Shape[] {
+  return shapes
+    .map((s) => ({ s, at: Math.log(rng(mix(seed, s.id)).next() || Number.MIN_VALUE) / (s.weight ?? 1) }))
+    .sort((a, b) => b.at - a.at)
+    .map((x) => x.s);
+}
+
 /** The exercise for this seed among these shapes (see practiceExercise). */
 export function exerciseOf(shapes: readonly Shape[], seed: number): Exercise | null {
-  // Weighted rendezvous: each shape draws u in (0, 1) from (seed, id); the largest u^(1/weight) wins.
-  const drawn = shapes.map((s) => ({ s, at: Math.log(rng(mix(seed, s.id)).next() || Number.MIN_VALUE) / (s.weight ?? 1) })).sort((a, b) => b.at - a.at);
-  for (const { s } of drawn) {
+  for (const s of drawnShapes(shapes, seed)) {
     const d = nicest(s, rng(mix(seed, s.id) ^ 0x5bd1e995));
     if (d) return { ...d, positive: d.positive ?? false };
   }
   return null;
+}
+
+/** The shape id a seed picks first for a chapter/level/mode, without building the exercise. */
+export function shapeIdAt(chapterId: string, level: Level, seed: number, mode: "practice" | "predict" = "practice"): string | null {
+  const shapes = PRACTICE[chapterId]?.[level];
+  if (!shapes?.length) return null;
+  return drawnShapes(shapes, mode === "predict" ? predictSeed(seed) : seed)[0].id;
+}
+
+/**
+ * A fresh seed whose shape isn't in `avoid`. When `avoid` already covers every
+ * shape in the level, falls back to avoiding only `last` so two consecutive
+ * exercises never share a shape.
+ */
+export function freshSeedAvoiding(
+  chapterId: string,
+  level: Level,
+  mode: "practice" | "predict",
+  avoid: ReadonlySet<string>,
+  last?: string | null,
+  draw: () => number = freshSeed,
+): number {
+  const shapes = PRACTICE[chapterId]?.[level] ?? [];
+  if (shapes.length <= 1) return draw();
+  const blocked = shapes.every((s) => avoid.has(s.id)) ? new Set(last ? [last] : []) : avoid;
+  if (!blocked.size) return draw();
+  const limit = Math.max(64, shapes.length * 24);
+  for (let i = 0; i < limit; i++) {
+    const seed = draw();
+    const id = drawnShapes(shapes, mode === "predict" ? predictSeed(seed) : seed)[0].id;
+    if (!blocked.has(id)) return seed;
+  }
+  return draw();
+}
+
+/**
+ * Per-(mode, chapter, level) shuffle-bag of seen shapes: cycles through every
+ * shape in a level before repeating, and never repeats the last shape across
+ * a cycle boundary. Links stay deterministic (seeds only).
+ */
+export function createDeck(draw: () => number = freshSeed) {
+  const seen = new Map<string, string[]>();
+  const key = (mode: "practice" | "predict", chapterId: string, level: Level) => `${mode}/${chapterId}/${level}`;
+  const mark = (mode: "practice" | "predict", chapterId: string, level: Level, seed: number): string | null => {
+    const id = shapeIdAt(chapterId, level, seed, mode);
+    if (!id) return null;
+    const shapes = PRACTICE[chapterId]?.[level] ?? [];
+    const k = key(mode, chapterId, level);
+    const list = seen.get(k) ?? [];
+    if (list.length >= shapes.length) seen.set(k, [id]);
+    else seen.set(k, [...list.filter((x) => x !== id), id]);
+    return id;
+  };
+  const next = (mode: "practice" | "predict", chapterId: string, level: Level, currentSeed?: number): number => {
+    const k = key(mode, chapterId, level);
+    const last = currentSeed !== undefined ? mark(mode, chapterId, level, currentSeed) : (seen.get(k)?.at(-1) ?? null);
+    return freshSeedAvoiding(chapterId, level, mode, new Set(seen.get(k) ?? []), last, draw);
+  };
+  return { mark, next };
 }
 
 /** The seed mixed with a shape's id (FNV-1a), so each shape's draw is its own. */
