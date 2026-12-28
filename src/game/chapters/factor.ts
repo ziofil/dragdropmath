@@ -5,13 +5,15 @@
  * out, a bracket or a term at a time, the numbers worked out as the start is
  * written; at Hard until nothing is left in brackets.
  */
-import type { Chapter } from "../puzzles";
+import { type Chapter, rulesOf } from "../puzzles";
 import type { MathState } from "../../expr/types";
 import { printState } from "../../expr/key";
 import { type Walk, walked } from "../generate/walk";
 import { written } from "../generate/backs";
+import { writesWay } from "../generate/way";
 import { gcd, lin, one, type Rng, type Level, type Shape, letter, one as pick, term } from "../generate/write";
 import { d, letters2, showing } from "../generate/drill";
+import { FACTOR_BOOK } from "./factorBook";
 
 const FACTORING = ["factor-out", "factor-shared"] as const;
 /** Multiplying out, the step back; the numbers worked out after. */
@@ -82,11 +84,15 @@ const walks: Record<"easy" | "medium" | "hard", Walk[]> = {
   ],
 };
 
-const levels = (): Record<Level, Shape[]> => ({
-  easy: walks.easy.map((w) => walked(w, "factor")),
-  medium: walks.medium.map((w) => walked(w, "factor")),
-  hard: walks.hard.map((w) => walked(w, "factor")),
-});
+const levels = (): Record<Level, Shape[]> => {
+  const check = writesWay(() => rulesOf("factor"));
+  const book = (l: Level) => (FACTOR_BOOK[l] ?? []).map((s) => ({ ...s, check }));
+  return {
+    easy: walks.easy.map((w) => walked(w, "factor")),
+    medium: [...walks.medium.map((w) => walked(w, "factor")), ...book("medium")],
+    hard: [...walks.hard.map((w) => walked(w, "factor")), ...book("hard")],
+  };
+};
 
 export const factor: Chapter = {
   id: "factor",

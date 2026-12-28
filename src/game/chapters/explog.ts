@@ -5,11 +5,13 @@
  * another inside it, a log of a product split into a sum of logs, e to a log.
  * Letters are positive.
  */
-import type { Chapter } from "../puzzles";
+import { type Chapter, rulesOf } from "../puzzles";
 import { type Walk, walked } from "../generate/walk";
 import { eOfLog, overPower, splitLog, splitPower } from "../generate/backs";
+import { writesWay } from "../generate/way";
 import { one, type Rng, type Level, type Shape, letter, one as pick } from "../generate/write";
 import { d, letters2 } from "../generate/drill";
+import { EXPLOG_BOOK } from "./explogBook";
 
 const BACK = ["power-into-log", "log-of-power", splitPower(), overPower(), splitLog()] as const;
 /** With e to a log, too (e^(ln x) is x). */
@@ -42,11 +44,15 @@ const walks: Record<"easy" | "medium" | "hard", Walk[]> = {
   ],
 };
 
-const levels = (): Record<Level, Shape[]> => ({
-  easy: walks.easy.map((w) => walked(w, "explog")),
-  medium: walks.medium.map((w) => walked(w, "explog")),
-  hard: walks.hard.map((w) => walked(w, "explog")),
-});
+const levels = (): Record<Level, Shape[]> => {
+  const check = writesWay(() => rulesOf("explog"));
+  const book = (l: Level) => (EXPLOG_BOOK[l] ?? []).map((s) => ({ ...s, check }));
+  return {
+    easy: [...walks.easy.map((w) => walked(w, "explog")), ...book("easy")],
+    medium: [...walks.medium.map((w) => walked(w, "explog")), ...book("medium")],
+    hard: [...walks.hard.map((w) => walked(w, "explog")), ...book("hard")],
+  };
+};
 
 export const explog: Chapter = {
   id: "explog",

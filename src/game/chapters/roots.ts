@@ -6,11 +6,13 @@
  * a fraction power split into a whole power and a root (x^(5/2) → x²√x), a
  * root written as a power and back, like roots split. Letters are positive.
  */
-import type { Chapter } from "../puzzles";
+import { type Chapter, rulesOf } from "../puzzles";
 import { type Walk, walked } from "../generate/walk";
 import { rootIn, rootOfPower, splitFractionPower, splitLike } from "../generate/backs";
+import { writesWay } from "../generate/way";
 import { one, type Rng, type Level, type Shape, letter, one as pick } from "../generate/write";
 import { d, carrying } from "../generate/drill";
+import { ROOTS_BOOK } from "./rootsBook";
 
 const BACK = [splitLike(6), rootIn(), rootOfPower(), splitFractionPower(), "root-notation", "pull-out-of-power", "join-powers"] as const;
 const ROOTS = ["pull-out-of-power", "join-powers", "split-square", "root-notation"] as const;
@@ -54,11 +56,15 @@ const walks: Record<"easy" | "medium" | "hard", Walk[]> = {
   ],
 };
 
-const levels = (): Record<Level, Shape[]> => ({
-  easy: walks.easy.map((w) => walked(w, "roots")),
-  medium: walks.medium.map((w) => walked(w, "roots")),
-  hard: walks.hard.map((w) => walked(w, "roots")),
-});
+const levels = (): Record<Level, Shape[]> => {
+  const check = writesWay(() => rulesOf("roots"));
+  const book = (l: Level) => (ROOTS_BOOK[l] ?? []).map((s) => ({ ...s, check }));
+  return {
+    easy: [...walks.easy.map((w) => walked(w, "roots")), ...book("easy")],
+    medium: [...walks.medium.map((w) => walked(w, "roots")), ...book("medium")],
+    hard: [...walks.hard.map((w) => walked(w, "roots")), ...book("hard")],
+  };
+};
 
 export const roots: Chapter = {
   id: "roots",
